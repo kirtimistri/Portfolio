@@ -3,9 +3,10 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import SolarFlares from "./SolarFlares";
 
-export default function Sun() {
+export default function Sun({ position = [0, 0, 0], scale = 1 }) {
   const materialRef = useRef();
   const glowRef = useRef();
+  const sunRef = useRef();
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -13,6 +14,11 @@ export default function Sun() {
     // 🌋 animate sun surface
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = t;
+    }
+
+    // 🔄 rotate core
+    if (sunRef.current) {
+      sunRef.current.rotation.y = t * 0.1;
     }
 
     // 🔥 animate glow
@@ -25,10 +31,10 @@ export default function Sun() {
   });
 
   return (
-    <group position={[0, 0, 0]}>
+    <group position={position} scale={scale}>
       
       {/* 🌋 SUN CORE (REALISTIC SHADER) */}
-      <mesh>
+      <mesh ref={sunRef}>
         <sphereGeometry args={[1, 128, 128]} />
         <shaderMaterial
           ref={materialRef}
@@ -127,7 +133,7 @@ export default function Sun() {
       <SolarFlares />
 
       {/* 💡 LIGHT */}
-      <pointLight intensity={15} distance={100} color="#fff4cc" />
+      <pointLight intensity={15 * scale} distance={100 * scale} color="#fff4cc" />
     </group>
   );
 }
